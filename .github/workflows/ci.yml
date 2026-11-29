@@ -1,0 +1,36 @@
+name: CI
+
+# Tested and published on Windows, with the engine from the latest Noctorium release inside, and the folder kept as an
+# artifact to try.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: dotnet test tests/Noctorium.WinUI.Tests
+      - name: The engine, from the latest release
+        run: node scripts/fetch-engine.js
+      - name: Publish
+        run: dotnet publish src/Noctorium.WinUI -c Release -r win-x64 -o out/noctorium-winui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noctorium-winui-windows-x64
+          path: out/noctorium-winui
