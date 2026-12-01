@@ -57,6 +57,8 @@ public sealed partial class MainWindow : Window
     {
         AppWindow.Show();
         Activate();
+        // The page has the shortcuts, and a window that was hidden comes back without the keyboard in it.
+        View.Focus(FocusState.Programmatic);
     }
 
     private void Quit()
