@@ -2,6 +2,8 @@
 // this watches it for what is playing, for Windows' media controls and the tray, and sends the window's commands down
 // it -- the page's own connection, so a page playing the sound itself keeps it.
 (() => {
+  // The page offers the mini player only in an app's window, which can make itself small for it.
+  window.__noctoriumShell = true;
   const Native = window.WebSocket;
   const host = window.chrome && window.chrome.webview;
   if (!Native || !host) return;

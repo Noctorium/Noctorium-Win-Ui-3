@@ -106,6 +106,8 @@ public sealed partial class MainWindow : Window
             if (text == "retry") Start();
             else if (text?.StartsWith('{') == true) Playing(text);
         };
+        // The page's title starts with "Mini · " while its mini player is on: the window goes small and on top.
+        web.DocumentTitleChanged += (_, _) => Mini(web.DocumentTitle.StartsWith(MiniMark, StringComparison.Ordinal));
         // The engine may be ready already; if not, Start shows its page when it is.
         if (engine is { } running) web.Navigate(running.Address);
         else Show(problem ?? "");
@@ -125,6 +127,28 @@ public sealed partial class MainWindow : Window
             tray.Playing(title, Text("artist"));
         }
         catch (JsonException) { }
+    }
+
+    private const string MiniMark = "Mini · ";
+    private bool mini;
+    private Windows.Graphics.RectInt32 fullPlace;
+
+    /// <summary>The mini player: small and above every window, or back to where and how big the window was.</summary>
+    private void Mini(bool on)
+    {
+        if (on == mini || AppWindow.Presenter is not Microsoft.UI.Windowing.OverlappedPresenter presenter) return;
+        mini = on;
+        presenter.IsAlwaysOnTop = on;
+        if (on)
+        {
+            fullPlace = new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+            var scale = Content?.XamlRoot?.RasterizationScale ?? 1.0;
+            AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(380 * scale), (int)(190 * scale)));
+        }
+        else
+        {
+            AppWindow.MoveAndResize(fullPlace);
+        }
     }
 
     private static bool Ours(string address) =>
