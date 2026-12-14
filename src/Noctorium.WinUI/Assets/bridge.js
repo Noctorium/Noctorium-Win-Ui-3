@@ -7,6 +7,8 @@
   const Native = window.WebSocket;
   const host = window.chrome && window.chrome.webview;
   if (!Native || !host) return;
+  // The App icon setting: the window and the tray take the picture it names.
+  window.noctoriumShell = { setIcon: (style) => host.postMessage('icon:' + style) };
   let live;
   class Watched extends Native {
     constructor(url, protocols) {

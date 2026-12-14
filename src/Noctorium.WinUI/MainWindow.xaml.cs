@@ -104,6 +104,7 @@ public sealed partial class MainWindow : Window
             if (!Ours(e.Source)) return;
             var text = e.TryGetWebMessageAsString();
             if (text == "retry") Start();
+            else if (text?.StartsWith("icon:", StringComparison.Ordinal) == true) SetIcon(text[5..]);
             else if (text?.StartsWith('{') == true) Playing(text);
         };
         // The page's title starts with "Mini · " while its mini player is on: the window goes small and on top.
@@ -111,6 +112,14 @@ public sealed partial class MainWindow : Window
         // The engine may be ready already; if not, Start shows its page when it is.
         if (engine is { } running) web.Navigate(running.Address);
         else Show(problem ?? "");
+    }
+
+    /// <summary>The App icon setting's picture, CLASSIC or the new one, on the window and in the tray.</summary>
+    private void SetIcon(string style)
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "Assets", style == "CLASSIC" ? "noctorium-classic.ico" : "noctorium.ico");
+        AppWindow.SetIcon(file);
+        tray.SetIcon(file);
     }
 
     /// <summary>What the page heard is playing, for Windows' media controls and the tray.</summary>

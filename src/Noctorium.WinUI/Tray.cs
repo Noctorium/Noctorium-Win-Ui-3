@@ -48,6 +48,14 @@ public sealed class Tray : IDisposable
         icon.ForceCreate(enablesEfficiencyMode: false);
     }
 
+    /// <summary>The picture in the tray, from an .ico file.</summary>
+    public void SetIcon(string file)
+    {
+        var old = icon.Icon;
+        icon.Icon = new System.Drawing.Icon(file);
+        old?.Dispose();
+    }
+
     /// <summary>The song playing, as the icon's tooltip.</summary>
     public void Playing(string? title, string? artist) =>
         icon.ToolTipText = title is null ? "Noctorium" : Trim($"{title} · {artist}");
