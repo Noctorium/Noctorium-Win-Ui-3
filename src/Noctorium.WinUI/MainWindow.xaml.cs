@@ -1,6 +1,6 @@
-// The window: a loading page while the engine starts, then the player's page the engine serves. Links out go to the
-// browser. Closing the window leaves Noctorium in the tray, playing, unless that is turned off; quitting from the tray,
-// or closing with it off, stops the engine.
+// The window: a front-end of Noctorium, opened from its Settings › Front end, showing the player's page Noctorium serves
+// on this computer (see Engine.cs). Links out go to the browser. Closing the window leaves this in the tray, unless that
+// is turned off; Noctorium's own window comes back once this quits.
 
 using System;
 using System.Diagnostics;
@@ -17,7 +17,7 @@ public sealed partial class MainWindow : Window
     private const string OwnHost = "noctorium.winui";
     private const string LoadingPage = $"https://{OwnHost}/loading.html";
 
-    private Engine? engine;
+    private string? address;
     private string? problem;
     private readonly Tray tray;
     private readonly MediaControls media = new();
@@ -44,7 +44,6 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
-            StopEngine();
             media.Dispose();
             tray.Dispose();
         };
@@ -109,8 +108,8 @@ public sealed partial class MainWindow : Window
         };
         // The page's title starts with "Mini · " while its mini player is on: the window goes small and on top.
         web.DocumentTitleChanged += (_, _) => Mini(web.DocumentTitle.StartsWith(MiniMark, StringComparison.Ordinal));
-        // The engine may be ready already; if not, Start shows its page when it is.
-        if (engine is { } running) web.Navigate(running.Address);
+        // Noctorium's page, if it handed one over; if not, why not.
+        if (address is { } page) web.Navigate(page);
         else Show(problem ?? "");
     }
 
@@ -131,7 +130,7 @@ public sealed partial class MainWindow : Window
             if (!message.RootElement.TryGetProperty("playback", out var playback)) return;
             string? Text(string name) => playback.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
             var title = Text("title");
-            var artwork = Text("artwork") is { } art && engine is { } running && Uri.TryCreate(new Uri(running.Address), art, out var resolved) ? resolved : null;
+            var artwork = Text("artwork") is { } art && address is { } page && Uri.TryCreate(new Uri(page), art, out var resolved) ? resolved : null;
             media.Show(Text("status"), title, Text("artist"), Text("album"), artwork);
             tray.Playing(title, Text("artist"));
         }
@@ -170,25 +169,14 @@ public sealed partial class MainWindow : Window
         try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); } catch (Exception) { }
     }
 
-    /// <summary>Starts the engine and shows its page, or why not.</summary>
-    private async void Start()
+    /// <summary>Shows Noctorium's page, or why not.</summary>
+    private void Start()
     {
-        StopEngine();
         problem = null;
-        var launcher = Engine.Find(AppContext.BaseDirectory, Environment.GetEnvironmentVariable("NOCTORIUM_CLI"));
         try
         {
-            var running = await Engine.StartAsync(launcher, TimeSpan.FromSeconds(180));
-            engine = running;
-            running.Stopped += () => DispatcherQueue.TryEnqueue(() =>
-            {
-                if (engine != running) return;
-                engine = null;
-                media.Show(null, null, null, null, null);
-                tray.Playing(null, null);
-                Show("Noctorium's engine stopped.");
-            });
-            View.CoreWebView2?.Navigate(running.Address);
+            address = Engine.Address(Environment.GetEnvironmentVariable("NOCTORIUM_ADDRESS"));
+            View.CoreWebView2?.Navigate(address);
         }
         catch (EngineException why)
         {
@@ -214,12 +202,5 @@ public sealed partial class MainWindow : Window
         }
         web.NavigationCompleted += Say;
         web.Navigate(LoadingPage);
-    }
-
-    private void StopEngine()
-    {
-        var running = engine;
-        engine = null;
-        running?.Stop(TimeSpan.FromSeconds(5));
     }
 }

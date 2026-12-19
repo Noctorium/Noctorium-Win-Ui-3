@@ -1,6 +1,6 @@
-// Noctorium WinUI: the full Noctorium player in a WinUI 3 window, on Noctorium's Kotlin engine.
+// Noctorium WinUI: a front-end of Noctorium, the whole player in a WinUI 3 window, opened from Noctorium's Settings › Front end.
 //
-// One at a time: opening it again brings the running one's window back rather than starting a second engine.
+// One at a time: opening it again brings the running one's window back rather than opening a second window.
 
 using System;
 using System.Linq;

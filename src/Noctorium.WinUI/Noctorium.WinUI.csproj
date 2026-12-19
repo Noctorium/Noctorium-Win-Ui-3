@@ -30,8 +30,6 @@
 
   <ItemGroup>
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The engine, from scripts/fetch-engine.js, beside the program as engine\. -->
-    <Content Include="..\..\engine\**" Link="engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
