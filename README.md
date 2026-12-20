@@ -1,3 +1,5 @@
+> **Moved.** This is now [`winui/`](https://github.com/Noctorium/noctorium-frontends/tree/main/winui) in [noctorium-frontends](https://github.com/Noctorium/noctorium-frontends), with its history. This repository is archived; its builds are in [noctorium-frontend-builds](https://github.com/Noctorium/noctorium-frontend-builds/releases).
+
 # Noctorium WinUI
 
 A front-end of Noctorium, drawn natively in WinUI 3: Noctorium's screens as real Windows controls on a Mica window,
